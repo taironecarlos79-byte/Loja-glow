@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glow | High Cosmetics & Perfumaria</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-heading: 'Playfair Display', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+
+      --primary: #c89595;
+      --primary-dark: #a87373;
+      --primary-light: #f5eaea;
+      --accent: #d4af37;
+      
+      --dark: #121214;
+      --dark-surface: #1e1e24;
+      --bg: #faf8f8;
+      --card-bg: #ffffff;
+      --text-main: #27272a;
+      --text-muted: #71717a;
+      --border: #ece4e4;
+
+      --status-pending: #e67e22;
+      --status-packing: #2980b9;
+      --status-ready: #27ae60;
+      --status-unavailable: #c0392b;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* SVG ICONS */
+    .icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* TOAST NOTIFICATION SYSTEM */
+    #toastContainer {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      border-left: 4px solid var(--primary);
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(100%) opacity(0); }
+      to { transform: translateY(0) opacity(1); }
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-logo {
+      font-family: var(--font-heading);
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: var(--dark);
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo img {
+      max-height: 52px;
+      width: auto;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+      display: block;
+    }
+
+    .brand-logo img:hover {
+      transform: scale(1.04);
+    }
+
+    .brand-logo span {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--dark);
+      position: relative;
+      padding: 8px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background-color: var(--dark);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* MENU HAMBÚRGUER ANIMADO */
+    .menu-toggle {
+      width: 26px;
+      height: 20px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 101;
+    }
+
+    .menu-toggle span {
+      width: 100%;
+      height: 2px;
+      background-color: var(--dark);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .menu-toggle.open span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+    /* DRAWER MENU */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 99;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .drawer-overlay.active { opacity: 1; visibility: visible; }
+
+    .drawer-menu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 340px;
+      height: 100vh;
+      background: var(--card-bg);
+      z-index: 100;
+      box-shadow: var(--shadow-lg);
+      padding: 6rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      transform: translateX(100%);
+      transition: var(--transition);
+    }
+
+    .drawer-menu.active { transform: translateX(0); }
+
+    .drawer-section-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .drawer-link {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--dark);
+      text-decoration: none;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .drawer-link:hover {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      transform: translateX(4px);
+    }
+
+    /* HERO BANNER */
+    .hero {
+      background: linear-gradient(135deg, #fbf5f5 0%, #ede2e2 100%);
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-subtitle {
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: 3.5rem;
+      color: var(--dark);
+      font-weight: 400;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 2rem;
+      font-weight: 300;
+    }
+
+    /* CONTROLES DA LOJA (SEARCH + FILTROS) */
+    .container {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    .shop-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .search-bar {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 0.85rem 1.2rem 0.85rem 2.8rem;
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      background: var(--card-bg);
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-bar input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(200, 149, 149, 0.2);
+    }
+
+    .search-bar .icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.3rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: var(--transition);
+    }
+
+    .category-btn.active, .category-btn:hover {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+
+    /* GRID DE PRODUTOS */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 2rem;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(200, 149, 149, 0.4);
+    }
+
+    .product-img-wrapper {
+      width: 100%;
+      height: 280px;
+      overflow: hidden;
+      position: relative;
+      background-color: #f4ecec;
+    }
+
+    .product-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .product-card:hover .product-img {
+      transform: scale(1.06);
+    }
+
+    .product-info {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-category {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .product-price {
+      font-size: 1.2rem;
+      color: var(--dark);
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .product-stock {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .product-stock.out {
+      color: var(--status-unavailable);
+      font-weight: 600;
+    }
+
+    .btn-add-cart {
+      margin-top: auto;
+      width: 100%;
+      padding: 0.85rem;
+      background-color: var(--dark);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-add-cart:hover {
+      background-color: var(--primary);
+    }
+
+    .btn-add-cart:disabled {
+      background-color: #e4e4e7;
+      color: #a1a1aa;
+      cursor: not-allowed;
+    }
+
+    /* VISTA DE PEDIDOS DO CLIENTE */
+    .order-card {
+      background: var(--card-bg);
+      padding: 1.8rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .badge-status {
+      padding: 0.4rem 1rem;
+      border-radius: 20px;
+      color: white;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    /* PAINEL ADMINISTRATIVO */
+    .admin-panel {
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 1.4rem;
+      border-radius: 12px;
+    }
+
+    .stat-card-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .admin-nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .admin-nav-btn {
+      background: none;
+      border: none;
+      padding: 0.8rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .admin-nav-btn.active {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .admin-form-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+      background: var(--bg);
+      padding: 1.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .form-control {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-control label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control input, .form-control select {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-control input:focus, .form-control select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background-color: var(--dark);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .btn-secondary {
+      background-color: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-top: 1rem;
+    }
+
+    .admin-table th, .admin-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-table th {
+      background-color: var(--bg);
+      color: var(--dark);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-danger {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .btn-danger:hover {
+      background-color: #fca5a5;
+    }
+
+    /* MODAL GLASSMORPHISM */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 18, 20, 0.5);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+
+    .modal {
+      background: var(--card-bg);
+      padding: 2.5rem;
+      border-radius: 16px;
+      max-width: 520px;
+      width: 90%;
+      max-height: 88vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-20px);
+      transition: var(--transition);
+    }
+
+    .modal-overlay.active .modal { transform: translateY(0); }
+
+    .modal-close {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--dark); }
+
+    /* ITEMS DO CARRINHO */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .cart-summary {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .cart-summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .cart-total {
+      margin-top: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    /* FOOTER */
+    footer {
+      background-color: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 3rem 2rem;
+      margin-top: 5rem;
+    }
+
+    footer p {
+      font-size: 0.9rem;
+      color: #a1a1aa;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div id="toastContainer"></div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand-logo" onclick="switchView('customer')">
+        <img id="mainHeaderLogo" src="1000133293.jpg" alt="Glow Logo" onerror="this.style.display='none'; document.getElementById('logoTextFallback').style.display='inline';">
+        <span id="logoTextFallback" style="display:none;">Glow<span>.</span></span>
+      </div>
+      
+      <div class="header-right">
+        <button class="icon-btn" onclick="toggleCartModal()" title="Carrinho de Compras">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+
+        <button class="menu-toggle" id="menuToggle" onclick="toggleDrawer()" aria-label="Abrir Menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer()"></div>
+
+  <nav class="drawer-menu" id="drawerMenu">
+    <div class="drawer-section-title">Navegação Principal</div>
+    
+    <a class="drawer-link" onclick="switchView('customer'); toggleDrawer();">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+      Catálogo Exclusivo
+    </a>
+
+    <a class="drawer-link" onclick="switchView('my-orders'); toggleDrawer();">
+      <svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+      Meus Pedidos
+    </a>
+
+    <a class="drawer-link" onclick="toggleCartModal(); toggleDrawer();">
+      <svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+      Meu Carrinho
+    </a>
+
+    <div class="drawer-section-title" style="margin-top: 2rem;">Gestão</div>
+
+    <a class="drawer-link" onclick="openAdminLogin(); toggleDrawer();">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      Painel Administrativo (Beatriz)
+    </a>
+  </nav>
+
+  <div id="customerView">
+    <section class="hero">
+      <div class="hero-subtitle">High Perfumery & Skincare</div>
+      <h1>A Arte do Brilho e Elegância.</h1>
+      <p>Fórmulas de alta perfumaria e cosméticos de luxo desenhados para destacar sua presença marcante.</p>
+    </section>
+
+    <div class="container">
+      <div class="shop-controls">
+        <div class="search-bar">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="searchInput" placeholder="Pesquisar por perfume, batom, sérum..." oninput="renderProducts()">
+        </div>
+
+        <div class="categories" id="customerCategoryFilter"></div>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </div>
+
+  <div id="myOrdersView" class="container hidden">
+    <h2 style="font-family: var(--font-heading); font-size: 2.2rem; margin-bottom: 1.8rem;">Status dos Seus Pedidos</h2>
+    <div id="myOrdersList"></div>
+  </div>
+
+  <div id="adminView" class="container hidden">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <div>
+          <h2 style="font-family: var(--font-heading); font-size: 2rem;">Painel Executivo — Beatriz</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Gerencie estoques, pedidos, dados de entrega e Pix.</p>
+        </div>
+        <button class="btn-primary" onclick="switchView('customer')">Ir para Loja</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-title">Faturamento Total</div>
+          <div class="stat-card-value" id="kpiRevenue">R$ 0,00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-title">Pedidos Totais</div>
+          <div class="stat-card-value" id="kpiOrders">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-title">Produtos Ativos</div>
+          <div class="stat-card-value" id="kpiProducts">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-title">Estoque Baixo (&le; 3)</div>
+          <div class="stat-card-value" id="kpiLowStock" style="color: var(--status-pending);">0</div>
+        </div>
+      </div>
+
+      <div class="admin-nav">
+        <button class="admin-nav-btn active" onclick="switchAdminTab('products', this)">Produtos</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('categories', this)">Categorias</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('orders', this)">Pedidos Recebidos</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('settings', this)">Configurações & Pix</button>
+      </div>
+
+      <div id="adminTabProducts">
+        <h4 style="margin-bottom: 1rem;">Cadastrar ou Editar Produto</h4>
+        <form id="productForm" onsubmit="saveProduct(event)">
+          <input type="hidden" id="editProductId">
+          <div class="admin-form-group">
+            <div class="form-control">
+              <label for="prodTitle">Nome do Produto</label>
+              <input type="text" id="prodTitle" required placeholder="Ex: Elixir Royale 100ml">
+            </div>
+            <div class="form-control">
+              <label for="prodCategory">Categoria</label>
+              <select id="prodCategory" required></select>
+            </div>
+            <div class="form-control">
+              <label for="prodPrice">Preço (R$)</label>
+              <input type="number" step="0.01" id="prodPrice" required placeholder="290.00">
+            </div>
+            <div class="form-control">
+              <label for="prodStock">Estoque</label>
+              <input type="number" id="prodStock" required placeholder="15">
+            </div>
+            <div class="form-control" style="grid-column: 1 / -1;">
+              <label for="prodImageFile">Foto do Produto (Escolher da Galeria)</label>
+              <input type="file" id="prodImageFile" accept="image/*" onchange="handleImageSelection(event)">
+              <div id="imagePreviewBox" style="margin-top: 10px; display: none; align-items: center; gap: 12px;">
+                <img id="imagePreview" src="" alt="Pré-visualização" style="width: 70px; height: 70px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border);">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Foto selecionada pronta para salvar.</span>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" id="formSubmitBtn">Salvar Produto</button>
+        </form>
+
+        <h4 style="margin-top: 3rem; margin-bottom: 1rem;">Estoque e Gerenciamento</h4>
+        <div style="overflow-x: auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Qtd. Estoque</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminProductTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adminTabCategories" class="hidden">
+        <h4>Adicionar Nova Categoria</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Expanda as linhas da Glow adicionando novas categorias ao catálogo.</p>
+        
+        <div style="display: flex; gap: 0.8rem; margin-bottom: 2rem; max-width: 500px;">
+          <input type="text" id="newCategoryInput" style="flex:1; padding:0.75rem; border:1px solid var(--border); border-radius:8px;" placeholder="Ex: Corpos & Banhos, Perfumaria Masculina...">
+          <button class="btn-primary" onclick="addNewCategory()">+ Adicionar</button>
+        </div>
+
+        <h4 style="margin-bottom: 1rem;">Categorias Ativas</h4>
+        <div id="adminCategoriesList" style="display:flex; flex-wrap:wrap; gap:0.6rem;"></div>
+      </div>
+
+      <div id="adminTabOrders" class="hidden">
+        <h4>Gestão de Pedidos dos Clientes</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Altere o status para manter as clientes notificadas em tempo real.</p>
+        <div id="adminOrdersList"></div>
+      </div>
+
+      <div id="adminTabSettings" class="hidden">
+        <h4>Dados do Pix, WhatsApp, Logo e GPS de Origem</h4>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Insira suas informações de contato, envie a logo oficial e defina sua localização para o cálculo do frete via GPS.</p>
+
+        <form onsubmit="saveAdminSettings(event)" style="margin-top: 1rem;">
+          <div class="admin-form-group">
+            
+            <div class="form-control" style="grid-column: 1 / -1;">
+              <label for="adminLogoFile">Logo da Marca (Menu / Cabeçalho)</label>
+              <input type="file" id="adminLogoFile" accept="image/*" onchange="handleLogoSelection(event)">
+              <div id="logoPreviewBox" style="margin-top: 12px; display: none; align-items: center; gap: 15px; background: #fff; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                <img id="logoPreview" src="" alt="Pré-visualização do Logo" style="max-height: 48px; width: auto; object-fit: contain;">
+                <button type="button" class="btn-danger" onclick="removeCustomLogo()">Remover Logo Customizado</button>
+              </div>
+            </div>
+
+            <div class="form-control">
+              <label for="adminPixKey">Sua Chave Pix (CPF, CNPJ, Email ou Celular)</label>
+              <input type="text" id="adminPixKey" placeholder="Ex: 123.456.789-00 ou beatriz@glow.com" required>
+            </div>
+            <div class="form-control">
+              <label for="adminPhone">Seu WhatsApp (com DDD)</label>
+              <input type="text" id="adminPhone" placeholder="Ex: 11999998888" required>
+            </div>
+            <div class="form-control">
+              <label for="adminBaseShipping">Taxa Base do Frete (R$)</label>
+              <input type="number" step="0.01" id="adminBaseShipping" placeholder="5.00" required>
+            </div>
+            <div class="form-control">
+              <label for="adminPricePerKm">Valor por Quilômetro (R$/km)</label>
+              <input type="number" step="0.01" id="adminPricePerKm" placeholder="2.50" required>
+            </div>
+            <div class="form-control">
+              <label for="adminStoreLat">Sua Latitude (GPS)</label>
+              <input type="text" id="adminStoreLat" placeholder="-23.550520" required readonly>
+            </div>
+            <div class="form-control">
+              <label for="adminStoreLng">Sua Longitude (GPS)</label>
+              <input type="text" id="adminStoreLng" placeholder="-46.633308" required readonly>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <button type="button" class="btn-secondary" onclick="captureStoreGPS()">📍 Pegar Minha Localização Atual via GPS</button>
+            <span id="gpsStatusText" style="font-size: 0.85rem; color: var(--text-muted);">Clique para definir o ponto de saída das entregas.</span>
+          </div>
+
+          <button type="submit" class="btn-primary">Salvar Configurações</button>
+        </form>
+
+        <hr style="margin: 2.5rem 0; border: none; border-top: 1px solid var(--border);">
+
+        <h4>Alterar Senha de Acesso ao Painel</h4>
+        <form onsubmit="changeAdminPassword(event)" style="max-width: 420px; margin-top: 1.5rem;">
+          <div class="form-control" style="margin-bottom: 1rem;">
+            <label for="currentPass">Senha Atual</label>
+            <input type="password" id="currentPass" required>
+          </div>
+          <div class="form-control" style="margin-bottom: 1.5rem;">
+            <label for="newPass">Nova Senha</label>
+            <input type="password" id="newPass" required placeholder="Nova senha da Beatriz">
+          </div>
+          <button type="submit" class="btn-primary">Atualizar Senha</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      <h3 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 0.5rem;">Acesso Administrativo</h3>
+      <p style="margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.9rem;">Bem-vinda de volta, Beatriz. Insira sua credencial.</p>
+      <div class="form-control" style="margin-bottom: 1.5rem;">
+        <label for="adminPassword">Senha</label>
+        <input type="password" id="adminPassword" placeholder="Sua senha...">
+      </div>
+      <button class="btn-primary" style="width: 100%;" onclick="validateAdminLogin()">Acessar Painel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cartModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('cartModal')">&times;</button>
+      <h3 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 1.5rem;">Seu Carrinho</h3>
+      <div id="cartItemsContainer"></div>
+
+      <div style="margin-top: 1.5rem; background: var(--bg); padding: 1rem; border-radius: 8px; border: 1px solid var(--border);">
+        <label style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 0.5rem;">Cálculo de Frete Inteligente</label>
+        <button class="btn-secondary" style="width: 100%;" onclick="calculateCustomerShippingGPS()">📍 Usar meu GPS para Calcular Frete</button>
+        <div id="shippingResultBox" style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--primary-dark); font-weight: 600;">
+          Frete não calculado.
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <div class="cart-summary-line">
+          <span>Subtotal Produtos:</span>
+          <span id="cartSubtotalText">R$ 0,00</span>
+        </div>
+        <div class="cart-summary-line">
+          <span>Frete:</span>
+          <span id="cartShippingText">R$ 0,00</span>
+        </div>
+        <div class="cart-total">
+          <span>Total:</span>
+          <span id="cartTotalText">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+        <h4 style="margin-bottom: 1rem; font-size: 1rem;">Informações de Envio</h4>
+        <div class="form-control" style="margin-bottom: 1rem;">
+          <label for="custName">Seu Nome Completo</label>
+          <input type="text" id="custName" placeholder="Ex: Carolina Alcantara">
+        </div>
+        <div class="form-control" style="margin-bottom: 1.5rem;">
+          <label for="custAddress">Endereço de Entrega Completo</label>
+          <input type="text" id="custAddress" placeholder="Rua, Número, Bairro, Cidade">
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="checkout()">Confirmar e Enviar Pedido via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 0.8rem;">Glow.</div>
+    <p>&copy; 2026 Glow Cosméticos & Perfumaria de Luxo. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    // TOAST SYSTEM
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = `
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    }
+
+    // ESTADO E LOCAL STORAGE
+    const initialCategories = ['Perfumes', 'Skincare', 'Maquiagem', 'Banhos'];
+    const initialProducts = [
+      {
+        id: 1,
+        title: "Glow Velvet Eau de Parfum",
+        category: "Perfumes",
+        price: 320.00,
+        stock: 8,
+        image: "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80&w=600"
+      },
+      {
+        id: 2,
+        title: "Sérum Hidratante Gold Glow",
+        category: "Skincare",
+        price: 145.00,
+        stock: 12,
+        image: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&q=80&w=600"
+      },
+      {
+        id: 3,
+        title: "Batom Luxe Matte Rose",
+        category: "Maquiagem",
+        price: 89.90,
+        stock: 20,
+        image: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&q=80&w=600"
+      }
+    ];
+
+    const initialSettings = {
+      pixKey: "beatriz@glowcosmetics.com",
+      phone: "5511999998888",
+      storeLat: -23.550520,
+      storeLng: -46.633308,
+      baseShipping: 5.00,
+      pricePerKm: 2.50
+    };
+
+    let categories = JSON.parse(localStorage.getItem('glow_categories')) || initialCategories;
+    let products = JSON.parse(localStorage.getItem('glow_products')) || initialProducts;
+    let orders = JSON.parse(localStorage.getItem('glow_orders')) || [];
+    let adminSettings = JSON.parse(localStorage.getItem('glow_settings')) || initialSettings;
+    let adminPassword = localStorage.getItem('glow_admin_password') || 'beatriz123';
+    
+    let cart = [];
+    let calculatedShippingFee = 0;
+    let calculatedDistanceKm = 0;
+    let isAdminLoggedIn = false;
+    let currentCategory = 'all';
+    let selectedImageBase64 = '';
+    let selectedLogoBase64 = '';
+
+    function saveCategories() { localStorage.setItem('glow_categories', JSON.stringify(categories)); }
+    function saveProducts() { localStorage.setItem('glow_products', JSON.stringify(products)); }
+    function saveOrders() { localStorage.setItem('glow_orders', JSON.stringify(orders)); }
+    function saveSettings() { localStorage.setItem('glow_settings', JSON.stringify(adminSettings)); }
+
+    // APLICA LOGO PERSONALIZADO
+    function applyHeaderLogo() {
+      const logoImg = document.getElementById('mainHeaderLogo');
+      const logoText = document.getElementById('logoTextFallback');
+      const savedLogo = localStorage.getItem('glow_logo') || '1000133293.jpg';
+
+      if (savedLogo) {
+        logoImg.src = savedLogo;
+        logoImg.style.display = 'block';
+        if (logoText) logoText.style.display = 'none';
+      } else {
+        logoImg.style.display = 'none';
+        if (logoText) logoText.style.display = 'inline';
+      }
+    }
+
+    // MANIPULAÇÃO DE LOGO NO PAINEL ADMIN
+    function handleLogoSelection(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          selectedLogoBase64 = e.target.result;
+          document.getElementById('logoPreview').src = selectedLogoBase64;
+          document.getElementById('logoPreviewBox').style.display = 'flex';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeCustomLogo() {
+      localStorage.removeItem('glow_logo');
+      selectedLogoBase64 = '';
+      document.getElementById('logoPreview').src = '';
+      document.getElementById('logoPreviewBox').style.display = 'none';
+      document.getElementById('adminLogoFile').value = '';
+      applyHeaderLogo();
+      showToast("Logo removido. Exibindo nome em texto.");
+    }
+
+    // FÓRMULA MATEMÁTICA DE HAVERSINE PARA DISTÂNCIA VIA GPS (km)
+    function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Raio da Terra em km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c; // Distância exata em km
+    }
+
+    // CAPTURA DO GPS DA BIA (PAINEL ADMIN)
+    function captureStoreGPS() {
+      const statusText = document.getElementById('gpsStatusText');
+      if (!navigator.geolocation) {
+        return showToast("Seu navegador não suporta GPS.");
+      }
+      statusText.innerText = "Obtendo coordenadas...";
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          document.getElementById('adminStoreLat').value = position.coords.latitude.toFixed(6);
+          document.getElementById('adminStoreLng').value = position.coords.longitude.toFixed(6);
+          statusText.innerText = "📍 Coordenadas capturadas com sucesso!";
+          showToast("Localização da Beatriz atualizada!");
+        },
+        (error) => {
+          statusText.innerText = "Erro ao obter GPS. Permita o acesso à localização.";
+          showToast("Não foi possível acessar a localização.");
+        }
+      );
+    }
+
+    // CAPTURA DO GPS DO CLIENTE (CÁLCULO DE FRETE)
+    function calculateCustomerShippingGPS() {
+      const resultBox = document.getElementById('shippingResultBox');
+      if (!navigator.geolocation) {
+        return showToast("Seu aparelho não suporta GPS.");
+      }
+
+      if (!adminSettings.storeLat || !adminSettings.storeLng) {
+        return showToast("A loja da Beatriz ainda não cadastrou o GPS de origem.");
+      }
+
+      resultBox.innerText = "Obtendo sua localização para calcular o frete...";
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const custLat = position.coords.latitude;
+          const custLng = position.coords.longitude;
+
+          const distanceKm = calculateHaversineDistance(
+            adminSettings.storeLat,
+            adminSettings.storeLng,
+            custLat,
+            custLng
+          );
+
+          calculatedDistanceKm = distanceKm;
+          
+          // Cálculo do frete
+          calculatedShippingFee = parseFloat(adminSettings.baseShipping) + (distanceKm * parseFloat(adminSettings.pricePerKm));
+
+          resultBox.innerHTML = `📍 Distância: <strong>${distanceKm.toFixed(1)} km</strong> | Frete: <strong>R$ ${calculatedShippingFee.toFixed(2).replace('.', ',')}</strong>`;
+          showToast("Frete calculado via GPS!");
+          renderCart();
+        },
+        (error) => {
+          resultBox.innerText = "Erro ao acessar seu GPS. Ative a localização no navegador.";
+          showToast("Erro ao pegar sua localização.");
+        }
+      );
+    }
+
+    // LEITOR DE FOTO DA GALERIA
+    function handleImageSelection(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          selectedImageBase64 = e.target.result;
+          document.getElementById('imagePreview').src = selectedImageBase64;
+          document.getElementById('imagePreviewBox').style.display = 'flex';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // DRAWER ANIMADO
+    function toggleDrawer() {
+      document.getElementById('menuToggle').classList.toggle('open');
+      document.getElementById('drawerOverlay').classList.toggle('active');
+      document.getElementById('drawerMenu').classList.toggle('active');
+    }
+
+    // NAVEGAÇÃO ENTRE TELAS
+    function switchView(view) {
+      document.getElementById('customerView').classList.add('hidden');
+      document.getElementById('myOrdersView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+
+      if (view === 'customer') {
+        document.getElementById('customerView').classList.remove('hidden');
+        renderCategoriesFilter();
+        renderProducts();
+      } else if (view === 'my-orders') {
+        document.getElementById('myOrdersView').classList.remove('hidden');
+        renderMyOrders();
+      } else if (view === 'admin') {
+        if (!isAdminLoggedIn) {
+          openAdminLogin();
+        } else {
+          document.getElementById('adminView').classList.remove('hidden');
+          updateAdminDashboard();
+        }
+      }
+    }
+
+    // GERENCIAMENTO DE FILTROS E PESQUISA
+    function renderCategoriesFilter() {
+      const filterBox = document.getElementById('customerCategoryFilter');
+      filterBox.innerHTML = `
+        <button class="category-btn ${currentCategory === 'all' ? 'active' : ''}" onclick="filterCategory('all', this)">Todos os Produtos</button>
+      `;
+
+      categories.forEach(cat => {
+        const activeClass = currentCategory === cat ? 'active' : '';
+        filterBox.innerHTML += `
+          <button class="category-btn ${activeClass}" onclick="filterCategory('${cat}', this)">${cat}</button>
+        `;
+      });
+    }
+
+    function filterCategory(category, button) {
+      currentCategory = category;
+      document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const searchVal = document.getElementById('searchInput').value.toLowerCase();
+      grid.innerHTML = '';
+
+      const filtered = products.filter(p => {
+        const matchesCategory = currentCategory === 'all' || p.category === currentCategory;
+        const matchesSearch = p.title.toLowerCase().includes(searchVal);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem 0;">Nenhum produto encontrado.</p>';
+        return;
+      }
+
+      filtered.forEach(prod => {
+        const isOutOfStock = prod.stock <= 0;
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+          <div class="product-img-wrapper">
+            <img src="${prod.image}" alt="${prod.title}" class="product-img">
+          </div>
+          <div class="product-info">
+            <span class="product-category">${prod.category}</span>
+            <h3 class="product-title">${prod.title}</h3>
+            <div class="product-price">R$ ${prod.price.toFixed(2).replace('.', ',')}</div>
+            <div class="product-stock ${isOutOfStock ? 'out' : ''}">
+              ${isOutOfStock ? 'Produto Esgotado' : `Estoque: ${prod.stock} unidades`}
+            </div>
+            <button class="btn-add-cart" onclick="addToCart(${prod.id})" ${isOutOfStock ? 'disabled' : ''}>
+              ${isOutOfStock ? 'Indisponível' : 'Adicionar ao Carrinho'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // CARRINHO INTERATIVO
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product || product.stock <= 0) return;
+
+      const cartItem = cart.find(item => item.id === productId);
+      if (cartItem) {
+        if (cartItem.qty < product.stock) cartItem.qty++;
+        else return showToast("Estoque máximo atingido para este item.");
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      updateCartBadge();
+      showToast(`"${product.title}" adicionado ao carrinho.`);
+    }
+
+    function updateCartBadge() {
+      const total = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartBadge').innerText = total;
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const subtotalText = document.getElementById('cartSubtotalText');
+      const shippingText = document.getElementById('cartShippingText');
+      const totalText = document.getElementById('cartTotalText');
+      container.innerHTML = '';
+
+      if (cart.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Seu carrinho está vazio.</p>';
+        subtotalText.innerText = 'R$ 0,00';
+        shippingText.innerText = 'R$ 0,00';
+        totalText.innerText = 'R$ 0,00';
+        return;
+      }
+
+      let subtotal = 0;
+      cart.forEach(item => {
+        const itemTotal = item.price * item.qty;
+        subtotal += itemTotal;
+        container.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <strong>${item.title}</strong><br>
+              <small style="color:var(--text-muted)">R$ ${item.price.toFixed(2).replace('.', ',')} cada</small>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                <span>${item.qty}</span>
+                <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <strong>R$ ${itemTotal.toFixed(2).replace('.', ',')}</strong><br>
+              <button class="btn-danger" style="margin-top: 5px;" onclick="removeFromCart(${item.id})">Remover</button>
+            </div>
+          </div>
+        `;
+      });
+
+      const grandTotal = subtotal + calculatedShippingFee;
+
+      subtotalText.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+      shippingText.innerText = `R$ ${calculatedShippingFee.toFixed(2).replace('.', ',')}`;
+      totalText.innerText = `R$ ${grandTotal.toFixed(2).replace('.', ',')}`;
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      const prod = products.find(p => p.id === id);
+      if (!item || !prod) return;
+
+      if (delta > 0 && item.qty >= prod.stock) {
+        showToast("Limite de estoque atingido.");
+        return;
+      }
+
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+
+      updateCartBadge();
+      renderCart();
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function toggleCartModal() {
+      renderCart();
+      document.getElementById('cartModal').classList.toggle('active');
+    }
+
+    // FINALIZAÇÃO DE COMPRA E ENVIO PARA WHATSAPP
+    function checkout() {
+      const name = document.getElementById('custName').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+
+      if (cart.length === 0) return showToast("Adicione itens ao carrinho primeiro.");
+      if (!name || !address) return showToast("Preencha seu nome e endereço de entrega.");
+      if (calculatedShippingFee === 0 && calculatedDistanceKm === 0) {
+        return showToast("Por favor, clique em 'Usar meu GPS para Calcular Frete'.");
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const grandTotal = subtotal + calculatedShippingFee;
+
+      const newOrder = {
+        id: '#' + Math.floor(1000 + Math.random() * 9000),
+        customerName: name,
+        address: address,
+        items: [...cart],
+        subtotal: subtotal,
+        shippingFee: calculatedShippingFee,
+        distanceKm: calculatedDistanceKm,
+        total: grandTotal,
+        status: 'Aguardando Confirmação',
+        date: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})
+      };
+
+      // Atualiza o estoque local
+      cart.forEach(item => {
+        const prod = products.find(p => p.id === item.id);
+        if (prod) prod.stock -= item.qty;
+      });
+
+      orders.unshift(newOrder);
+      saveProducts();
+      saveOrders();
+
+      // MONTAGEM DA MENSAGEM DO WHATSAPP
+      let itemsListStr = cart.map(i => `• ${i.title} (${i.qty}x) - R$ ${(i.price * i.qty).toFixed(2).replace('.', ',')}`).join('\n');
+
+      let whatsappMsg = `✨ *NOVO PEDIDO - GLOW COSMETICS* ✨\n\n`;
+      whatsappMsg += `🆔 *Pedido:* ${newOrder.id}\n`;
+      whatsappMsg += `👤 *Cliente:* ${name}\n`;
+      whatsappMsg += `📍 *Endereço:* ${address}\n\n`;
+      whatsappMsg += `🛍️ *ITENS DO PEDIDO:*\n${itemsListStr}\n\n`;
+      whatsappMsg += `💰 *Subtotal:* R$ ${subtotal.toFixed(2).replace('.', ',')}\n`;
+      whatsappMsg += `🚚 *Frete (GPS - ${calculatedDistanceKm.toFixed(1)} km):* R$ ${calculatedShippingFee.toFixed(2).replace('.', ',')}\n`;
+      whatsappMsg += `💳 *TOTAL A PAGAR:* R$ ${grandTotal.toFixed(2).replace('.', ',')}\n\n`;
+      whatsappMsg += `🔑 *CHAVE PIX PARA PAGAMENTO:* ${adminSettings.pixKey}\n\n`;
+      whatsappMsg += `_Por favor, confirme a disponibilidade e envie o comprovante Pix por aqui!_`;
+
+      const cleanPhone = adminSettings.phone.replace(/\D/g, '');
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(whatsappMsg)}`;
+
+      // Abre o WhatsApp
+      window.open(whatsappUrl, '_blank');
+
+      // Limpa carrinho e estado
+      cart = [];
+      calculatedShippingFee = 0;
+      calculatedDistanceKm = 0;
+      document.getElementById('shippingResultBox').innerText = "Frete não calculated.";
+      updateCartBadge();
+      closeModal('cartModal');
+      document.getElementById('custName').value = '';
+      document.getElementById('custAddress').value = '';
+      
+      switchView('my-orders');
+      showToast(`Pedido ${newOrder.id} enviado para o WhatsApp da Beatriz!`);
+    }
+
+    function renderMyOrders() {
+      const list = document.getElementById('myOrdersList');
+      list.innerHTML = '';
+
+      if (orders.length === 0) {
+        list.innerHTML = '<p style="color: var(--text-muted);">Você ainda não possui pedidos em andamento.</p>';
+        return;
+      }
+
+      orders.forEach(order => {
+        let statusBg = 'var(--status-pending)';
+        if (order.status.includes('Empacotando')) statusBg = 'var(--status-packing)';
+        if (order.status.includes('Pronto') || order.status.includes('Entregue')) statusBg = 'var(--status-ready)';
+        if (order.status.includes('Indisponível')) statusBg = 'var(--status-unavailable)';
+
+        list.innerHTML += `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <strong>Pedido ${order.id}</strong> — <small style="color:var(--text-muted)">${order.date}</small>
+              </div>
+              <span class="badge-status" style="background-color: ${statusBg}">${order.status}</span>
+            </div>
+            <p><strong>Cliente:</strong> ${order.customerName}</p>
+            <p style="margin-bottom:0.8rem;"><strong>Endereço de Entrega:</strong> ${order.address}</p>
+            <ul style="padding-left:1.2rem; color:var(--text-muted); margin-bottom:1rem;">
+              ${order.items.map(i => `<li>${i.title} (${i.qty}x)</li>`).join('')}
+            </ul>
+            <p><small style="color:var(--text-muted)">Subtotal: R$ ${order.subtotal.toFixed(2).replace('.', ',')} | Frete: R$ ${order.shippingFee.toFixed(2).replace('.', ',')}</small></p>
+            <strong style="font-size: 1.1rem;">Valor Total: R$ ${order.total.toFixed(2).replace('.', ',')}</strong>
+          </div>
+        `;
+      });
+    }
+
+    // PAINEL DE GESTÃO - BEATRIZ
+    function openAdminLogin() {
+      if (isAdminLoggedIn) {
+        switchView('admin');
+      } else {
+        document.getElementById('loginModal').classList.add('active');
+      }
+    }
+
+    function validateAdminLogin() {
+      const pass = document.getElementById('adminPassword').value;
+      if (pass === adminPassword) {
+        isAdminLoggedIn = true;
+        closeModal('loginModal');
+        document.getElementById('adminPassword').value = '';
+        switchView('admin');
+        showToast("Bem-vinda ao seu painel, Beatriz!");
+      } else {
+        showToast("Senha incorreta!");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function updateAdminDashboard() {
+      const revenue = orders.reduce((sum, o) => sum + o.total, 0);
+      document.getElementById('kpiRevenue').innerText = `R$ ${revenue.toFixed(2).replace('.', ',')}`;
+      document.getElementById('kpiOrders').innerText = orders.length;
+      document.getElementById('kpiProducts').innerText = products.length;
+      document.getElementById('kpiLowStock').innerText = products.filter(p => p.stock <= 3).length;
+
+      // Preenche os dados de configurações da Bia
+      document.getElementById('adminPixKey').value = adminSettings.pixKey;
+      document.getElementById('adminPhone').value = adminSettings.phone;
+      document.getElementById('adminBaseShipping').value = adminSettings.baseShipping;
+      document.getElementById('adminPricePerKm').value = adminSettings.pricePerKm;
+      document.getElementById('adminStoreLat').value = adminSettings.storeLat;
+      document.getElementById('adminStoreLng').value = adminSettings.storeLng;
+
+      // Carrega preview da logo no painel
+      const currentLogo = localStorage.getItem('glow_logo') || '1000133293.jpg';
+      if (currentLogo) {
+        document.getElementById('logoPreview').src = currentLogo;
+        document.getElementById('logoPreviewBox').style.display = 'flex';
+      }
+
+      renderAdminCategoryOptions();
+      renderAdminProducts();
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      adminSettings.pixKey = document.getElementById('adminPixKey').value.trim();
+      adminSettings.phone = document.getElementById('adminPhone').value.trim();
+      adminSettings.baseShipping = parseFloat(document.getElementById('adminBaseShipping').value);
+      adminSettings.pricePerKm = parseFloat(document.getElementById('adminPricePerKm').value);
+      adminSettings.storeLat = parseFloat(document.getElementById('adminStoreLat').value);
+      adminSettings.storeLng = parseFloat(document.getElementById('adminStoreLng').value);
+
+      if (selectedLogoBase64) {
+        localStorage.setItem('glow_logo', selectedLogoBase64);
+        applyHeaderLogo();
+      }
+
+      saveSettings();
+      showToast("Configurações salvas com sucesso!");
+    }
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('adminTabProducts').classList.add('hidden');
+      document.getElementById('adminTabCategories').classList.add('hidden');
+      document.getElementById('adminTabOrders').classList.add('hidden');
+      document.getElementById('adminTabSettings').classList.add('hidden');
+
+      if (tab === 'products') {
+        document.getElementById('adminTabProducts').classList.remove('hidden');
+        renderAdminProducts();
+      } else if (tab === 'categories') {
+        document.getElementById('adminTabCategories').classList.remove('hidden');
+        renderAdminCategoryOptions();
+      } else if (tab === 'orders') {
+        document.getElementById('adminTabOrders').classList.remove('hidden');
+        renderAdminOrders();
+      } else if (tab === 'settings') {
+        document.getElementById('adminTabSettings').classList.remove('hidden');
+      }
+    }
+
+    function renderAdminCategoryOptions() {
+      const select = document.getElementById('prodCategory');
+      select.innerHTML = '';
+      categories.forEach(cat => {
+        select.innerHTML += `<option value="${cat}">${cat}</option>`;
+      });
+
+      const list = document.getElementById('adminCategoriesList');
+      list.innerHTML = '';
+      categories.forEach(cat => {
+        list.innerHTML += `
+          <span style="background:var(--bg); border:1px solid var(--border); padding:0.5rem 1rem; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:0.5rem;">
+            ${cat}
+            <button onclick="removeCategory('${cat}')" style="background:none; border:none; color:var(--status-unavailable); cursor:pointer; font-weight:bold;">&times;</button>
+          </span>
+        `;
+      });
+    }
+
+    function addNewCategory() {
+      const input = document.getElementById('newCategoryInput');
+      const name = input.value.trim();
+
+      if (!name) return showToast("Informe o nome da categoria.");
+      if (categories.includes(name)) return showToast("Esta categoria já existe.");
+
+      categories.push(name);
+      saveCategories();
+      input.value = '';
+      renderAdminCategoryOptions();
+      renderCategoriesFilter();
+      showToast(`Categoria "${name}" criada.`);
+    }
+
+    function removeCategory(name) {
+      if (confirm(`Remover categoria "${name}"?`)) {
+        categories = categories.filter(c => c !== name);
+        saveCategories();
+        renderAdminCategoryOptions();
+        renderCategoriesFilter();
+        showToast("Categoria removida.");
+      }
+    }
+
+    function renderAdminProducts() {
+      const tbody = document.getElementById('adminProductTable');
+      tbody.innerHTML = '';
+      products.forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td><img src="${p.image}" style="width:44px; height:44px; border-radius:8px; object-fit:cover;"></td>
+            <td><strong>${p.title}</strong></td>
+            <td>${p.category}</td>
+            <td>R$ ${p.price.toFixed(2).replace('.', ',')}</td>
+            <td><span style="font-weight:700; color:${p.stock <= 3 ? 'var(--status-pending)' : 'inherit'}">${p.stock} un.</span></td>
+            <td>
+              <button class="btn-primary" style="padding:0.4rem 0.8rem; font-size:0.8rem;" onclick="editProduct(${p.id})">Editar</button>
+              <button class="btn-danger" onclick="deleteProduct(${p.id})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function saveProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('editProductId').value;
+      const title = document.getElementById('prodTitle').value;
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value);
+      const stock = parseInt(document.getElementById('prodStock').value);
+
+      let image = selectedImageBase64;
+
+      if (id) {
+        const existingProd = products.find(p => p.id === parseInt(id));
+        if (!image && existingProd) {
+          image = existingProd.image; // Mantém foto anterior se não trocar
+        }
+      }
+
+      if (!image) {
+        return showToast("Selecione uma foto para o produto!");
+      }
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === parseInt(id));
+        if (idx !== -1) products[idx] = { id: parseInt(id), title, category, price, stock, image };
+      } else {
+        products.push({ id: Date.now(), title, category, price, stock, image });
+      }
+
+      saveProducts();
+      document.getElementById('productForm').reset();
+      document.getElementById('editProductId').value = '';
+      document.getElementById('imagePreviewBox').style.display = 'none';
+      selectedImageBase64 = '';
+      document.getElementById('formSubmitBtn').innerText = 'Salvar Produto';
+      updateAdminDashboard();
+      showToast("Produto salvo com sucesso!");
+    }
+
+    function editProduct(id) {
+      const p = products.find(prod => prod.id === id);
+      if (!p) return;
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('prodTitle').value = p.title;
+      document.getElementById('prodCategory').value = p.category;
+      document.getElementById('prodPrice').value = p.price;
+      document.getElementById('prodStock').value = p.stock;
+      
+      selectedImageBase64 = p.image;
+      document.getElementById('imagePreview').src = p.image;
+      document.getElementById('imagePreviewBox').style.display = 'flex';
+      
+      document.getElementById('formSubmitBtn').innerText = 'Atualizar Produto';
+    }
+
+    function deleteProduct(id) {
+      if (confirm("Deseja realmente excluir este produto?")) {
+        products = products.filter(p => p.id !== id);
+        saveProducts();
+        updateAdminDashboard();
+        showToast("Produto removido.");
+      }
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById('adminOrdersList');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted);">Nenhum pedido recebido ainda.</p>';
+        return;
+      }
+
+      orders.forEach(order => {
+        container.innerHTML += `
+          <div class="order-card">
+            <div class="order-header">
+              <strong>Pedido ${order.id} — ${order.customerName}</strong>
+              <small style="color:var(--text-muted)">${order.date}</small>
+            </div>
+            <p><strong>Endereço:</strong> ${order.address}</p>
+            <p><strong>Itens:</strong> ${order.items.map(i => `${i.title} (${i.qty}x)`).join(', ')}</p>
+            <p><small style="color:var(--text-muted)">Subtotal: R$ ${order.subtotal.toFixed(2).replace('.', ',')} | Frete: R$ ${order.shippingFee.toFixed(2).replace('.', ',')}</small></p>
+            <p style="margin-bottom: 1.2rem;"><strong>Total:</strong> R$ ${order.total.toFixed(2).replace('.', ',')}</p>
+
+            <div class="form-control" style="max-width: 320px;">
+              <label>Alterar Status:</label>
+              <select onchange="updateOrderStatus('${order.id}', this.value)">
+                <option value="Aguardando Confirmação" ${order.status === 'Aguardando Confirmação' ? 'selected' : ''}>Aguardando Confirmação</option>
+                <option value="Empacotando Pedido" ${order.status === 'Empacotando Pedido' ? 'selected' : ''}>Empacotando Pedido</option>
+                <option value="Pronto para Envio" ${order.status === 'Pronto para Envio' ? 'selected' : ''}>Pronto para Envio</option>
+                <option value="Produto Indisponível" ${order.status === 'Produto Indisponível' ? 'selected' : ''}>Produto Indisponível</option>
+                <option value="Pedido Entregue" ${order.status === 'Pedido Entregue' ? 'selected' : ''}>Pedido Entregue</option>
+              </select>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.status = newStatus;
+        saveOrders();
+        showToast(`Status do pedido ${orderId} atualizado.`);
+      }
+    }
+
+    function changeAdminPassword(e) {
+      e.preventDefault();
+      const current = document.getElementById('currentPass').value;
+      const newP = document.getElementById('newPass').value;
+
+      if (current !== adminPassword) return showToast("Senha atual incorreta!");
+
+      adminPassword = newP;
+      localStorage.setItem('glow_admin_password', newP);
+      document.getElementById('currentPass').value = '';
+      document.getElementById('newPass').value = '';
+      showToast("Senha administrativa alterada com sucesso!");
+    }
+
+    // INICIALIZAÇÃO DA APLICAÇÃO
+    applyHeaderLogo();
+    renderCategoriesFilter();
+    renderProducts();
+  </script>
+</body>
+</html>
